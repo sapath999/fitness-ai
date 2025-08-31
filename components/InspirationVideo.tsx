@@ -11,8 +11,13 @@ const InspirationVideo: React.FC = () => {
         loop
         muted
         playsInline
-        className="absolute inset-0 w-full h-full object-cover"
-        poster="/videos/background.mp4"
+        preload="auto"
+        className="absolute inset-0 w-full h-full object-cover will-change-3d"
+        style={{
+          imageRendering: 'auto',
+          backfaceVisibility: 'hidden',
+          transform: 'translateZ(0)'
+        }}
       >
         <source src="/videos/background.mp4" type="video/mp4" />
         Your browser does not support the video tag.
