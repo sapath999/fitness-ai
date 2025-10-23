@@ -856,6 +856,9 @@ Format your response using simple paragraphs and clear headings without any mark
         Your browser does not support the video tag.
       </video>
 
+      {/* Animated Grid Background */}
+      <div className="animated-grid absolute inset-0 z-5"></div>
+
       {/* Enhanced Gradient Overlays */}
       <div className="absolute inset-0 bg-gradient-to-br from-slate-900/70 via-slate-900/50 to-slate-900/70 z-10"></div>
       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/40 z-20"></div>
