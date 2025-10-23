@@ -116,58 +116,6 @@ const AnalysisPage: React.FC<AnalysisPageProps> = ({ onBack, onAnalysisComplete 
       }, "-=0.6");
     }
 
-    // Background video scale animation with scroll trigger
-    const video = document.querySelector('.background-video') as HTMLVideoElement;
-    if (video && containerRef.current) {
-      gsap.set(video, { scale: 0.8 });
-
-      ScrollTrigger.create({
-        trigger: containerRef.current,
-        start: "top top",
-        end: "bottom bottom",
-        onUpdate: (self) => {
-          const progress = self.progress;
-
-          if (progress < 0.2) {
-            // Scale from 0.8 to current value based on 0-20% scroll
-            const scaleValue = 0.8 + (progress / 0.2) * 0.2;
-            gsap.set(video, {
-              scale: scaleValue,
-              y: 0
-            });
-          } else {
-            // Continue scaling smoothly after 20%
-            const scaleValue = 1 + (progress - 0.2) * 0.5;
-            gsap.set(video, {
-              scale: scaleValue,
-              y: (progress - 0.2) * 50
-            });
-          }
-        }
-      });
-    }
-
-    // Scale animations for content sections on scroll
-    const contentSections = [heroRef.current, uploadSectionRef.current, instructionsRef.current, dietSectionRef.current];
-
-    contentSections.forEach((section) => {
-      if (section) {
-        gsap.set(section, { scale: 0.95 });
-
-        ScrollTrigger.create({
-          trigger: section,
-          start: "top 80%",
-          end: "top 50%",
-          onUpdate: (self) => {
-            const progress = self.progress;
-            gsap.set(section, {
-              scale: 0.95 + progress * 0.05,
-              opacity: 0.5 + progress * 0.5
-            });
-          }
-        });
-      }
-    });
 
     return () => {
       ScrollTrigger.getAll().forEach(trigger => trigger.kill());
