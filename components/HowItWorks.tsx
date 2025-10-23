@@ -40,11 +40,45 @@ const steps = [
 
 const HowItWorks: React.FC = () => {
     const { ref, isVisible } = useScrollAnimation({ triggerOnce: true, threshold: 0.2 });
+    const sectionRef = useRef<HTMLElement>(null);
+    const videoRef = useRef<HTMLVideoElement>(null);
+
+    useEffect(() => {
+      if (videoRef.current && sectionRef.current) {
+        gsap.set(videoRef.current, { scale: 0.8 });
+
+        ScrollTrigger.create({
+          trigger: sectionRef.current,
+          start: "top center",
+          end: "bottom center",
+          onUpdate: (self) => {
+            const progress = self.progress;
+
+            if (progress < 0.2) {
+              const scaleValue = 0.8 + (progress / 0.2) * 0.2;
+              gsap.set(videoRef.current, {
+                scale: scaleValue
+              });
+            } else {
+              const scaleValue = 1 + (progress - 0.2) * 0.5;
+              gsap.set(videoRef.current, {
+                scale: scaleValue
+              });
+            }
+          }
+        });
+      }
+
+      return () => {
+        ScrollTrigger.getAll().forEach(trigger => trigger.kill());
+      };
+    }, []);
 
   return (
-    <section id="how-it-works" className="relative py-20 overflow-hidden" ref={ref as React.RefObject<HTMLElement>}>
+    <section id="how-it-works" className="relative py-20 overflow-hidden" ref={sectionRef}>
       {/* DNA Video Background */}
       <video
+        ref={videoRef}
         autoPlay
         loop
         muted
