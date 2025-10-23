@@ -82,30 +82,30 @@ const HowItWorks: React.FC = () => {
   return (
     <section id="how-it-works" className="relative py-20 overflow-hidden" ref={sectionRef}>
       {/* DNA Video Background */}
-      <div className="absolute inset-0 overflow-hidden">
+      <div ref={videoContainerRef} className="absolute inset-0 overflow-hidden" style={{ transformOrigin: 'center' }}>
         <video
           ref={videoRef}
           autoPlay
           loop
           muted
           playsInline
-          className="w-full h-full object-cover opacity-50"
+          className="w-full h-full object-cover"
           style={{
-            transformOrigin: 'center',
+            imageRendering: 'high-quality',
             backfaceVisibility: 'hidden'
           }}
           poster="https://images.pexels.com/videos/3191420/free-photo-3191420.jpeg?auto=compress&cs=tinysrgb&w=1280"
         >
-          <source src="https://videos.pexels.com/video-files/3191420/3191420-sd_640_360_25fps.mp4" type="video/mp4" />
+          <source src="https://videos.pexels.com/video-files/3191420/3191420-hd_1280_720_25fps.mp4" type="video/mp4" />
           Your browser does not support the video tag.
         </video>
       </div>
 
       {/* Gradient Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-slate-900/50 via-slate-900/30 to-slate-900/50 z-10"></div>
+      <div className="absolute inset-0 bg-gradient-to-b from-slate-900/50 via-slate-900/30 to-slate-900/50 z-10 pointer-events-none"></div>
 
       {/* Blue DNA Overlay Effect */}
-      <div className="absolute inset-0 bg-gradient-to-r from-cyan-900/10 via-transparent to-cyan-900/10 z-20"></div>
+      <div className="absolute inset-0 bg-gradient-to-r from-cyan-900/10 via-transparent to-cyan-900/10 z-20 pointer-events-none"></div>
 
       <div className="relative z-30 container mx-auto px-4 sm:px-6 lg:px-8">
         <div className={`text-center max-w-3xl mx-auto scroll-reveal ${isVisible ? 'is-visible' : ''}`}>
