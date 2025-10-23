@@ -1,5 +1,10 @@
 import * as React from 'react';
+import { useRef, useEffect } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useScrollAnimation } from './useScrollAnimation';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const InspirationVideo: React.FC = () => {
   const { ref, isVisible } = useScrollAnimation({ triggerOnce: true, threshold: 0.4 });
