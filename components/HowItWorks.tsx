@@ -43,28 +43,33 @@ const HowItWorks: React.FC = () => {
     const sectionRef = useRef<HTMLElement>(null);
     const videoRef = useRef<HTMLVideoElement>(null);
 
+    const videoContainerRef = useRef<HTMLDivElement>(null);
+
     useEffect(() => {
-      if (videoRef.current && sectionRef.current) {
-        gsap.set(videoRef.current, { scale: 0.8 });
+      if (videoContainerRef.current && sectionRef.current) {
+        gsap.set(videoContainerRef.current, { scale: 0.8, opacity: 0.6 });
 
         ScrollTrigger.create({
           trigger: sectionRef.current,
-          start: "top center",
-          end: "bottom center",
+          start: "top 60%",
+          end: "bottom 40%",
           onUpdate: (self) => {
             const progress = self.progress;
+            let scaleValue = 0.8;
+            let opacityValue = 0.6;
 
             if (progress < 0.2) {
-              const scaleValue = 0.8 + (progress / 0.2) * 0.2;
-              gsap.set(videoRef.current, {
-                scale: scaleValue
-              });
+              scaleValue = 0.8 + (progress / 0.2) * 0.2;
+              opacityValue = 0.6 + (progress / 0.2) * 0.4;
             } else {
-              const scaleValue = 1 + (progress - 0.2) * 0.5;
-              gsap.set(videoRef.current, {
-                scale: scaleValue
-              });
+              scaleValue = 1 + (progress - 0.2) * 0.3;
+              opacityValue = 1;
             }
+
+            gsap.set(videoContainerRef.current, {
+              scale: scaleValue,
+              opacity: opacityValue
+            });
           }
         });
       }
