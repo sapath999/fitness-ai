@@ -60,8 +60,9 @@ const InspirationVideo: React.FC = () => {
             imageRendering: 'high-quality',
             backfaceVisibility: 'hidden'
           }}
+          poster="https://images.pexels.com/videos/2518/abstract-blue.jpeg?auto=compress&cs=tinysrgb&w=1920"
         >
-          <source src="/videos/background.mp4" type="video/mp4" />
+          <source src="https://videos.pexels.com/video-files/2518/2518-hd_1920_1080_25fps.mp4" type="video/mp4" />
           Your browser does not support the video tag.
         </video>
       </div>
