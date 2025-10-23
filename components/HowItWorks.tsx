@@ -1,6 +1,11 @@
 import * as React from 'react';
+import { useRef, useEffect } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useScrollAnimation } from './useScrollAnimation';
 import Footer from './Footer';
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface StepProps {
     number: string;
