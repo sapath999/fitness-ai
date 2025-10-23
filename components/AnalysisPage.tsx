@@ -3,6 +3,7 @@ import * as React from 'react';
 import { useState, useRef, useEffect } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import './ai-effects.css';
 
 // Register GSAP plugins
 gsap.registerPlugin(ScrollTrigger);
