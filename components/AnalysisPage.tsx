@@ -3,6 +3,7 @@ import * as React from 'react';
 import { useState, useRef, useEffect } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import './ai-effects.css';
 
 // Register GSAP plugins
 gsap.registerPlugin(ScrollTrigger);
@@ -87,7 +88,7 @@ const AnalysisPage: React.FC<AnalysisPageProps> = ({ onBack, onAnalysisComplete 
     // GSAP animations for page entrance
     if (heroRef.current && uploadSectionRef.current && instructionsRef.current) {
       const tl = gsap.timeline();
-      
+
       // Set initial states
       gsap.set([heroRef.current, uploadSectionRef.current, instructionsRef.current], {
         y: 100,
@@ -115,20 +116,6 @@ const AnalysisPage: React.FC<AnalysisPageProps> = ({ onBack, onAnalysisComplete 
       }, "-=0.6");
     }
 
-    // Parallax effect for background
-    ScrollTrigger.create({
-      trigger: containerRef.current,
-      start: "top top",
-      end: "bottom bottom",
-      onUpdate: (self) => {
-        const video = document.querySelector('.background-video') as HTMLVideoElement;
-        if (video) {
-          gsap.set(video, {
-            y: self.progress * 100
-          });
-        }
-      }
-    });
 
     return () => {
       ScrollTrigger.getAll().forEach(trigger => trigger.kill());
@@ -817,6 +804,9 @@ Format your response using simple paragraphs and clear headings without any mark
         <source src="https://videos.pexels.com/video-files/3191573/3191573-hd_1920_1080_25fps.mp4" type="video/mp4" />
         Your browser does not support the video tag.
       </video>
+
+      {/* Animated Grid Background */}
+      <div className="animated-grid absolute inset-0 z-5"></div>
 
       {/* Enhanced Gradient Overlays */}
       <div className="absolute inset-0 bg-gradient-to-br from-slate-900/70 via-slate-900/50 to-slate-900/70 z-10"></div>

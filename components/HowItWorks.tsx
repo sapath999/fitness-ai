@@ -1,6 +1,11 @@
 import * as React from 'react';
+import { useRef, useEffect } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useScrollAnimation } from './useScrollAnimation';
 import Footer from './Footer';
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface StepProps {
     number: string;
@@ -35,27 +40,72 @@ const steps = [
 
 const HowItWorks: React.FC = () => {
     const { ref, isVisible } = useScrollAnimation({ triggerOnce: true, threshold: 0.2 });
+    const sectionRef = useRef<HTMLElement>(null);
+    const videoRef = useRef<HTMLVideoElement>(null);
+
+    const videoContainerRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+      if (videoContainerRef.current && sectionRef.current) {
+        gsap.set(videoContainerRef.current, { scale: 0.8, opacity: 0.6 });
+
+        ScrollTrigger.create({
+          trigger: sectionRef.current,
+          start: "top 60%",
+          end: "bottom 40%",
+          onUpdate: (self) => {
+            const progress = self.progress;
+            let scaleValue = 0.8;
+            let opacityValue = 0.6;
+
+            if (progress < 0.2) {
+              scaleValue = 0.8 + (progress / 0.2) * 0.2;
+              opacityValue = 0.6 + (progress / 0.2) * 0.4;
+            } else {
+              scaleValue = 1 + (progress - 0.2) * 0.3;
+              opacityValue = 1;
+            }
+
+            gsap.set(videoContainerRef.current, {
+              scale: scaleValue,
+              opacity: opacityValue
+            });
+          }
+        });
+      }
+
+      return () => {
+        ScrollTrigger.getAll().forEach(trigger => trigger.kill());
+      };
+    }, []);
 
   return (
-    <section id="how-it-works" className="relative py-20 overflow-hidden" ref={ref as React.RefObject<HTMLElement>}>
+    <section id="how-it-works" className="relative py-20 overflow-hidden" ref={sectionRef}>
       {/* DNA Video Background */}
-      <video
-        autoPlay
-        loop
-        muted
-        playsInline
-        className="absolute inset-0 w-full h-full object-cover opacity-50"
-        poster="https://images.pexels.com/videos/3191420/free-photo-3191420.jpeg?auto=compress&cs=tinysrgb&w=1280"
-      >
-        <source src="https://videos.pexels.com/video-files/3191420/3191420-sd_640_360_25fps.mp4" type="video/mp4" />
-        Your browser does not support the video tag.
-      </video>
+      <div ref={videoContainerRef} className="absolute inset-0 overflow-hidden" style={{ transformOrigin: 'center' }}>
+        <video
+          ref={videoRef}
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="w-full h-full object-cover"
+          style={{
+            imageRendering: 'high-quality',
+            backfaceVisibility: 'hidden'
+          }}
+          poster="https://images.pexels.com/videos/3191420/free-photo-3191420.jpeg?auto=compress&cs=tinysrgb&w=1280"
+        >
+          <source src="https://videos.pexels.com/video-files/3191420/3191420-hd_1280_720_25fps.mp4" type="video/mp4" />
+          Your browser does not support the video tag.
+        </video>
+      </div>
 
       {/* Gradient Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-slate-900/50 via-slate-900/30 to-slate-900/50 z-10"></div>
+      <div className="absolute inset-0 bg-gradient-to-b from-slate-900/50 via-slate-900/30 to-slate-900/50 z-10 pointer-events-none"></div>
 
       {/* Blue DNA Overlay Effect */}
-      <div className="absolute inset-0 bg-gradient-to-r from-cyan-900/10 via-transparent to-cyan-900/10 z-20"></div>
+      <div className="absolute inset-0 bg-gradient-to-r from-cyan-900/10 via-transparent to-cyan-900/10 z-20 pointer-events-none"></div>
 
       <div className="relative z-30 container mx-auto px-4 sm:px-6 lg:px-8">
         <div className={`text-center max-w-3xl mx-auto scroll-reveal ${isVisible ? 'is-visible' : ''}`}>
