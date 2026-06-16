@@ -8,6 +8,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 interface AIResultsPageProps {
   analysisResult: string;
+  dietPlan?: string;
   onBack: () => void;
   onAnalyzeAnother: () => void;
 }
@@ -19,7 +20,7 @@ interface SpeciesInfo {
   imageUrl: string;
 }
 
-const AIResultsPage: React.FC<AIResultsPageProps> = ({ analysisResult, onBack, onAnalyzeAnother }) => {
+const AIResultsPage: React.FC<AIResultsPageProps> = ({ analysisResult, dietPlan, onBack, onAnalyzeAnother }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const backgroundRef = useRef<HTMLDivElement>(null);
   const [speciesInfo, setSpeciesInfo] = useState<SpeciesInfo>({
@@ -31,13 +32,57 @@ const AIResultsPage: React.FC<AIResultsPageProps> = ({ analysisResult, onBack, o
   const sectionsRef = useRef<HTMLElement[]>([]);
 
   const formatText = (text: string) => {
-    // Remove markdown symbols and clean up formatting
-    return text
-      .replace(/#+\s*/g, '') // Remove # headers
-      .replace(/\*\*/g, '') // Remove bold formatting
-      .replace(/\* /g, '') // Remove bullet points
-      .replace(/- /g, '') // Remove dashes
-      .trim();
+    // Basic markdown-to-JSX-like formatter
+    const lines = text.split('\n');
+    const formattedContent: React.ReactNode[] = [];
+
+    lines.forEach((line, index) => {
+      const trimmedLine = line.trim();
+
+      if (!trimmedLine) {
+        formattedContent.push(<br key={index} />);
+        return;
+      }
+
+      // Headers
+      if (trimmedLine.startsWith('###') || trimmedLine.startsWith('####')) {
+        const title = trimmedLine.replace(/#+\s*/, '').replace(/\*\*/g, '');
+        formattedContent.push(
+          <h3 key={index} className="text-xl font-bold text-cyan-400 mt-6 mb-3">
+            {title}
+          </h3>
+        );
+      }
+      // Sub headers (**text**)
+      else if (trimmedLine.startsWith('**') && trimmedLine.endsWith('**')) {
+        const title = trimmedLine.replace(/\*\*/g, '');
+        formattedContent.push(
+          <h4 key={index} className="text-lg font-semibold text-white/90 mt-4 mb-2">
+            {title}
+          </h4>
+        );
+      }
+      // List items
+      else if (trimmedLine.startsWith('-') || trimmedLine.startsWith('*')) {
+        const content = trimmedLine.replace(/^[-*]\s*/, '').replace(/\*\*/g, '');
+        formattedContent.push(
+          <li key={index} className="text-white/90 mb-2 ml-4 list-none">
+            <span className="text-cyan-400 mr-2">•</span>{content}
+          </li>
+        );
+      }
+      // Regular paragraphs
+      else {
+        const content = trimmedLine.replace(/\*\*/g, '');
+        formattedContent.push(
+          <p key={index} className="text-white/95 mb-3 leading-relaxed">
+            {content}
+          </p>
+        );
+      }
+    });
+
+    return formattedContent;
   };
 
   // Parse analysis result to identify species and extract sections
@@ -134,30 +179,41 @@ const AIResultsPage: React.FC<AIResultsPageProps> = ({ analysisResult, onBack, o
       }
     }
 
-    // Parse sections
+    // Parse sections using specific headings from the prompt
     const sections = {
       physical: '',
       nutrition: '',
       health: ''
     };
 
-    // Extract sections based on content
-    if (detectedSpecies.type === 'animal') {
-      const physicalMatch = result.match(/(?:physical|trait|characteristic|morphology)[\s\S]*?(?=(?:nutrition|diet|health|$))/i);
-      const nutritionMatch = result.match(/(?:nutrition|diet|feeding|food)[\s\S]*?(?=(?:health|physical|$))/i);
-      const healthMatch = result.match(/(?:health|medical|genetic|disease|condition)[\s\S]*?(?=(?:nutrition|physical|$))/i);
+    // Try parsing with new specific headings first
+    const physicalMatch = result.match(/SECTION:\s*MUSCLE AND PHYSICAL POTENTIAL[\s\S]*?(?=SECTION:|$)/i);
+    const nutritionMatch = result.match(/SECTION:\s*NUTRITION AND METABOLIC INSIGHTS[\s\S]*?(?=SECTION:|$)/i);
+    const healthMatch = result.match(/SECTION:\s*HEALTH AND DISEASE PREDISPOSITION[\s\S]*?(?=SECTION:|$)/i);
 
-      if (physicalMatch) sections.physical = physicalMatch[0].trim();
-      if (nutritionMatch) sections.nutrition = nutritionMatch[0].trim();
-      if (healthMatch) sections.health = healthMatch[0].trim();
-    } else {
-      const workoutMatch = result.match(/(?:workout|exercise|fitness|training)[\s\S]*?(?=(?:nutrition|diet|health|$))/i);
-      const nutritionMatch = result.match(/(?:nutrition|diet|macro|meal)[\s\S]*?(?=(?:health|workout|exercise|$))/i);
-      const healthMatch = result.match(/(?:health|genetic|predisposition|injury|risk)[\s\S]*?(?=(?:workout|nutrition|$))/i);
+    if (physicalMatch) sections.physical = physicalMatch[0].replace(/SECTION:\s*MUSCLE AND PHYSICAL POTENTIAL/i, '').trim();
+    if (nutritionMatch) sections.nutrition = nutritionMatch[0].replace(/SECTION:\s*NUTRITION AND METABOLIC INSIGHTS/i, '').trim();
+    if (healthMatch) sections.health = healthMatch[0].replace(/SECTION:\s*HEALTH AND DISEASE PREDISPOSITION/i, '').trim();
 
-      if (workoutMatch) sections.physical = workoutMatch[0].trim();
-      if (nutritionMatch) sections.nutrition = nutritionMatch[0].trim();
-      if (healthMatch) sections.health = healthMatch[0].trim();
+    // Fallback to old parsing if nothing found (for backward compatibility or animal detection)
+    if (!sections.physical && !sections.nutrition && !sections.health) {
+      if (detectedSpecies.type === 'animal') {
+        const physicalMatch = result.match(/(?:physical|trait|characteristic|morphology)[\s\S]*?(?=(?:nutrition|diet|health|$))/i);
+        const nutritionMatch = result.match(/(?:nutrition|diet|feeding|food)[\s\S]*?(?=(?:health|physical|$))/i);
+        const healthMatch = result.match(/(?:health|medical|genetic|disease|condition)[\s\S]*?(?=(?:nutrition|physical|$))/i);
+
+        if (physicalMatch) sections.physical = physicalMatch[0].trim();
+        if (nutritionMatch) sections.nutrition = nutritionMatch[0].trim();
+        if (healthMatch) sections.health = healthMatch[0].trim();
+      } else {
+        const workoutMatch = result.match(/(?:workout|exercise|fitness|training)[\s\S]*?(?=(?:nutrition|diet|health|$))/i);
+        const nutritionMatch = result.match(/(?:nutrition|diet|macro|meal)[\s\S]*?(?=(?:health|workout|exercise|$))/i);
+        const healthMatch = result.match(/(?:health|genetic|predisposition|injury|risk)[\s\S]*?(?=(?:workout|nutrition|$))/i);
+
+        if (workoutMatch) sections.physical = workoutMatch[0].trim();
+        if (nutritionMatch) sections.nutrition = nutritionMatch[0].trim();
+        if (healthMatch) sections.health = healthMatch[0].trim();
+      }
     }
 
     // Fallback: distribute content if parsing fails
@@ -340,12 +396,8 @@ const AIResultsPage: React.FC<AIResultsPageProps> = ({ analysisResult, onBack, o
                 <h2 className="text-5xl md:text-6xl font-thin mb-8 tracking-wide">
                   {getSectionTitle('physical')}
                 </h2>
-                <div className="text-lg leading-relaxed space-y-4 bg-black/20 backdrop-blur-sm p-6 rounded-lg">
-                  {sections.physical.split('\n\n').map((paragraph, index) => (
-                    <p key={index} className="text-white/95">
-                      {formatText(paragraph)}
-                    </p>
-                  ))}
+                <div className="text-lg leading-relaxed bg-black/20 backdrop-blur-sm p-6 rounded-lg max-h-[60vh] overflow-y-auto custom-scrollbar">
+                  {formatText(sections.physical)}
                 </div>
               </div>
               <div className="flex justify-center">
@@ -369,12 +421,17 @@ const AIResultsPage: React.FC<AIResultsPageProps> = ({ analysisResult, onBack, o
                 <h2 className="text-5xl md:text-6xl font-thin mb-8 tracking-wide">
                   {getSectionTitle('nutrition')}
                 </h2>
-                <div className="text-lg leading-relaxed space-y-4 bg-black/20 backdrop-blur-sm p-6 rounded-lg">
-                  {sections.nutrition.split('\n\n').map((paragraph, index) => (
-                    <p key={index} className="text-white/95">
-                      {paragraph}
-                    </p>
-                  ))}
+                <div className="text-lg leading-relaxed bg-black/20 backdrop-blur-sm p-6 rounded-lg max-h-[60vh] overflow-y-auto custom-scrollbar">
+                  {formatText(sections.nutrition)}
+                  {dietPlan && (
+                    <div className="mt-8 pt-8 border-t border-white/10">
+                      <h4 className="text-2xl font-bold text-green-400 mb-6 flex items-center gap-3">
+                        <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+                        Personalized Diet Plan
+                      </h4>
+                      {formatText(dietPlan)}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -390,12 +447,8 @@ const AIResultsPage: React.FC<AIResultsPageProps> = ({ analysisResult, onBack, o
             <h2 className="text-5xl md:text-6xl font-thin mb-8 tracking-wide">
               {getSectionTitle('health')}
             </h2>
-            <div className="text-lg leading-relaxed space-y-4 max-w-4xl mx-auto bg-black/20 backdrop-blur-sm p-6 rounded-lg">
-              {sections.health.split('\n\n').map((paragraph, index) => (
-                <p key={index} className="text-white/95">
-                  {paragraph}
-                </p>
-              ))}
+            <div className="text-lg leading-relaxed max-w-4xl mx-auto bg-black/20 backdrop-blur-sm p-6 rounded-lg text-left max-h-[60vh] overflow-y-auto custom-scrollbar">
+              {formatText(sections.health)}
             </div>
             <div className="flex justify-center mt-12">
               <div className="w-3 h-3 bg-white rounded-full animate-pulse"></div>
