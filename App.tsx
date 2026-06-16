@@ -15,14 +15,16 @@ import "./index.css"
 const AppContent: React.FC = () => {
   const [page, setPage] = useState<'home' | 'analysis' | 'signin' | 'ai-results'>('home');
   const [analysisResult, setAnalysisResult] = useState<string>('');
+  const [dietPlan, setDietPlan] = useState<string>('');
   const mainRef = useRef<HTMLDivElement>(null);
   const { login } = useAuth();
 
   const goToAnalysis = () => setPage('analysis');
   const goToHome = () => setPage('home');
   const goToSignIn = () => setPage('signin');
-  const goToAIResults = (result: string) => {
+  const goToAIResults = (result: string, diet?: string) => {
     setAnalysisResult(result);
+    if (diet) setDietPlan(diet);
     setPage('ai-results');
   };
 
@@ -70,7 +72,7 @@ const AppContent: React.FC = () => {
             </>
           )}
           {page === 'analysis' && <AnalysisPage onBack={goToHome} onAnalysisComplete={goToAIResults} />}
-          {page === 'ai-results' && <AIResultsPage analysisResult={analysisResult} onBack={goToHome} onAnalyzeAnother={goToAnalysis} />}
+          {page === 'ai-results' && <AIResultsPage analysisResult={analysisResult} dietPlan={dietPlan} onBack={goToHome} onAnalyzeAnother={goToAnalysis} />}
           {page === 'signin' && <SignInPage onBack={goToHome} onLogin={login} />}
         </main>
       </div>
@@ -79,8 +81,14 @@ const AppContent: React.FC = () => {
 };
 
 const App: React.FC = () => {
+  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
+
+  if (!googleClientId) {
+    console.warn('VITE_GOOGLE_CLIENT_ID is not defined. Google Login will not work.');
+  }
+
   return (
-    <GoogleOAuthProvider clientId={process.env.VITE_GOOGLE_CLIENT_ID || ''}>
+    <GoogleOAuthProvider clientId={googleClientId}>
       <AuthProvider>
         <AppContent />
       </AuthProvider>

@@ -63,7 +63,7 @@ const DietPlanLoading: React.FC = () => (
 
 interface AnalysisPageProps {
   onBack: () => void;
-  onAnalysisComplete: (result: string) => void;
+  onAnalysisComplete: (result: string, dietPlan?: string) => void;
 }
 
 const AnalysisPage: React.FC<AnalysisPageProps> = ({ onBack, onAnalysisComplete }) => {
@@ -367,7 +367,7 @@ Format the response in clear sections with bullet points for easy reading.`;
       const response = await fetch('https://api.aimlapi.com/v1/chat/completions', {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${import.meta.env.VITE_OPENAI_API_KEY || process.env.VITE_OPENAI_API_KEY}`,
+          'Authorization': `Bearer ${import.meta.env.VITE_OPENAI_API_KEY}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
@@ -438,11 +438,27 @@ Format the response in clear sections with bullet points for easy reading.`;
         },
       }));
 
-      const prompt = `As a world-class geneticist and medical expert, analyze the provided DNA report images and focus specifically on two key areas. Provide your response in clear, easy-to-read format without using markdown symbols like # * - or ** formatting.
+      const prompt = `As a world-class geneticist and medical expert, analyze the provided DNA report images and focus specifically on these areas. Use clear headings for each section as specified below. You may use markdown for formatting.
 
-ANALYSIS FOCUS:
+SECTION: MUSCLE AND PHYSICAL POTENTIAL
+Analyze genetic markers related to:
+- Muscle fiber composition (fast-twitch vs slow-twitch ratio)
+- Strength and power potential
+- Endurance capacity
+- Recovery speed
+- Injury susceptibility
+- Response to different types of training
+Provide natural athletic strengths, optimal training approaches, and recovery recommendations.
 
-SECTION 1: DISEASE PREDISPOSITION
+SECTION: NUTRITION AND METABOLIC INSIGHTS
+Examine genetic markers for:
+- Metabolic rate and efficiency
+- Nutrient absorption (vitamins, minerals)
+- Food sensitivities or intolerances
+- Carbohydrate and lipid metabolism
+Provide nutritional recommendations based on genetic predispositions.
+
+SECTION: HEALTH AND DISEASE PREDISPOSITION
 Examine the genetic markers and identify any predispositions to:
 - Cardiovascular diseases
 - Diabetes risk
@@ -451,35 +467,14 @@ Examine the genetic markers and identify any predispositions to:
 - Autoimmune conditions
 - Mental health risks
 - Bone and joint health issues
-- Other significant health risks shown in the genetic profile
+For each identified risk, provide specific markers, risk level, and preventive measures.
 
-For each identified risk, provide:
-- The specific genetic markers involved
-- Risk level (low, moderate, high)
-- Preventive measures and lifestyle recommendations
-- When to seek medical screening
-
-SECTION 2: MUSCLE CAPABILITY AND ATHLETIC PERFORMANCE
-Analyze genetic markers related to:
-- Muscle fiber composition (fast-twitch vs slow-twitch ratio)
-- Strength and power potential
-- Endurance capacity
-- Recovery speed
-- Injury susceptibility
-- Response to different types of training
-
-For muscle capabilities, provide:
-- Natural athletic strengths based on genetics
-- Optimal training approaches
-- Sports or activities best suited for this genetic profile
-- Recovery recommendations
-
-Format your response using simple paragraphs and clear headings without any markdown symbols. Use plain text formatting only.`;
+Format your response with clear section headings exactly as written above (SECTION: ...).`;
       
       const response = await fetch('https://api.aimlapi.com/v1/chat/completions', {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${import.meta.env.VITE_OPENAI_API_KEY || process.env.VITE_OPENAI_API_KEY}`,
+          'Authorization': `Bearer ${import.meta.env.VITE_OPENAI_API_KEY}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
@@ -522,7 +517,7 @@ Format your response using simple paragraphs and clear headings without any mark
 
       const analysisText = data.choices[0].message.content || "No analysis result returned.";
       setAnalysisResult(analysisText);
-      onAnalysisComplete(analysisText);
+      onAnalysisComplete(analysisText, dietPlan || undefined);
 
     } catch (err) {
       console.error("Error analyzing reports:", err);
